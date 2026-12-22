@@ -1,0 +1,85 @@
+# Kubernetes Annotations
+
+## What are Annotations?
+
+**Annotations** are key-value pairs used to tell external tools or Kubernetes controllers how to connect a Kubernetes resource with information outside the cluster, such as a secret manager, monitoring system, or deployment platform.
+
+Annotations store descriptive, non-identifying metadata. Unlike labels, they cannot be used by Kubernetes to filter, group, or select resources. Kubernetes does not fetch external resources automatically; an external controller or tool reads the annotation and performs the integration.
+
+For example, a ServiceAccount annotation can provide the AWS IAM role ARN used by IRSA. The annotation helps the AWS IAM and Kubernetes integration connect the Pod to AWS, while the external system uses the role to access secrets or other services. Secret fetching commonly involves an external controller or CSI driver, such as the Secrets Store CSI Driver or an external-secrets controller.
+
+```yaml
+metadata:
+  name: frontend
+  annotations:
+    description: "Roboshop frontend web application"
+    owner: "roboshop-team"
+    documentation: "https://github.com/Saikiran-Panuganti/devops-learning-notes"
+```
+
+## Annotations vs. Labels
+
+| Feature | Annotations | Labels |
+|---|---|---|
+| Primary purpose | Store descriptive metadata and configuration | Identify, organize, and select objects |
+| Used by selectors | No | Yes |
+| Used for filtering | No | Yes |
+| Value size | Can store longer text | Limited to short label values |
+| Typical examples | Owner, documentation URL, deployment details | Project, component, tier, environment |
+
+## Common Use Cases
+
+Annotations are commonly used to store:
+
+- **Ownership and contact information** for the resource.
+- **Documentation links** or runbook URLs.
+- **Build and deployment information**, such as commit, release, or image version.
+- **Tool configuration** for external controllers and integrations.
+- **Ingress controller settings**, such as SSL redirects or routing behavior.
+- **Monitoring configuration** for tools that discover Kubernetes objects.
+- **External secret-manager configuration** for controllers or CSI drivers that fetch secrets from outside the cluster.
+- **Audit or change information**, including who or what updated the object.
+
+## Annotation Example
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  annotations:
+    description: "Roboshop frontend application"
+    owner: "roboshop-team"
+    documentation: "https://example.com/roboshop/frontend"
+    release.version: "1.0.0"
+    deployment.date: "2026-12-22"
+  labels:
+    project: roboshop
+    component: frontend
+    tier: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      project: roboshop
+      component: frontend
+  template:
+    metadata:
+      labels:
+        project: roboshop
+        component: frontend
+        tier: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: saikiranpanuganti/frontend:latest
+```
+
+## Viewing Annotations
+
+```bash
+kubectl get deployment frontend -o yaml
+kubectl describe deployment frontend
+```
+
+Use labels when Kubernetes or its tools need to identify or select objects. Use annotations when an object needs additional descriptive metadata or configuration information.
